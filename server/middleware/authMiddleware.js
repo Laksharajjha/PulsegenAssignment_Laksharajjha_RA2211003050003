@@ -14,6 +14,17 @@ const protect = async (req, res, next) => {
             console.error(error);
             res.status(401).json({ message: 'Not authorized, token failed' });
         }
+    } else if (req.query.token) {
+        // Support token in query param for video streaming
+        try {
+            token = req.query.token;
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            req.user = await User.findById(decoded.id).select('-password');
+            next();
+        } catch (error) {
+            console.error(error);
+            res.status(401).json({ message: 'Not authorized, token failed' });
+        }
     }
 
     if (!token) {
