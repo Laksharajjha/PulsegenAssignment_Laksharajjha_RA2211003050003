@@ -22,6 +22,8 @@ const io = new Server(server, {
 app.use(cors());
 app.use(express.json());
 
+app.use('/api/auth', require('./routes/authRoutes'));
+
 // Socket.io connection
 io.on('connection', (socket) => {
     console.log(`User connected: ${socket.id}`);
