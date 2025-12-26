@@ -3,11 +3,11 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const { protect } = require('../middleware/authMiddleware');
-const { uploadVideo, getVideos, streamVideo } = require('../controllers/videoController');
+const { uploadVideo, getVideos, streamVideo, toggleVideoVisibility, deleteVideo } = require('../controllers/videoController');
 
 const storage = multer.diskStorage({
     destination(req, file, cb) {
-        cb(null, 'server/uploads/');
+        cb(null, 'uploads/');
         // Ensure this directory exists! We created it in previous step.
     },
     filename(req, file, cb) {
@@ -34,5 +34,7 @@ const upload = multer({
 router.post('/upload', protect, upload.single('video'), uploadVideo);
 router.get('/', protect, getVideos);
 router.get('/stream/:id', protect, streamVideo);
+router.put('/:id/visibility', protect, toggleVideoVisibility);
+router.delete('/:id', protect, deleteVideo);
 
 module.exports = router;

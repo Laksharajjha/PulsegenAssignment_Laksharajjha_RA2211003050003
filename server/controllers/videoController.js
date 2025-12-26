@@ -54,14 +54,22 @@ const streamVideo = async (req, res) => {
         // Basic Access Control
         if (!video) return res.status(404).json({ message: 'Video not found' });
 
-        // Ensure user owns video or is admin (Strict isolation)
-        // Note: For a real shared platform, we'd check if video Is Public. 
-        // Here we stick to "Each user accesses only their own" but Admin can access all.
-        if (video.user.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+        // Ensure user owns video OR is admin OR video is public !
+        const isOwner = video.user.toString() === req.user._id.toString();
+        const isAdmin = req.user.role === 'admin';
+        const isPublic = video.isPublic;
+
+        if (!isOwner && !isAdmin && !isPublic) {
             return res.status(403).json({ message: 'Not authorized to view this video' });
         }
+        console.log('Original Video Path from DB:', video.path);
+        console.log('Current Working Directory:', process.cwd());
 
-        const videoPath = video.path;
+        let videoPath = video.path;
+        // Fix for legacy paths stored incorrectly as 'server/uploads/'
+        if (videoPath.startsWith('server/') && !fs.existsSync(videoPath)) {
+            videoPath = videoPath.replace('server/', '');
+        }
         const stat = fs.statSync(videoPath);
         const fileSize = stat.size;
         const range = req.headers.range;
@@ -101,4 +109,50 @@ const streamVideo = async (req, res) => {
     }
 };
 
-module.exports = { uploadVideo, getVideos, streamVideo };
+const toggleVideoVisibility = async (req, res) => {
+    try {
+        const video = await Video.findById(req.params.id);
+        if (!video) return res.status(404).json({ message: 'Video not found' });
+
+        if (video.user.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+            return res.status(403).json({ message: 'Not authorized' });
+        }
+
+        video.isPublic = !video.isPublic;
+        await video.save();
+        res.json({ isPublic: video.isPublic });
+    } catch (error) {
+        res.status(500).json({ message: 'Error updating visibility' });
+    }
+};
+
+const deleteVideo = async (req, res) => {
+    try {
+        const video = await Video.findById(req.params.id);
+        if (!video) return res.status(404).json({ message: 'Video not found' });
+
+        // Check ownership or admin
+        if (video.user.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+            return res.status(403).json({ message: 'Not authorized' });
+        }
+
+        // Delete file from filesystem
+        let videoPath = video.path;
+        if (videoPath.startsWith('server/') && !fs.existsSync(videoPath)) {
+            videoPath = videoPath.replace('server/', '');
+        }
+
+        if (fs.existsSync(videoPath)) {
+            fs.unlinkSync(videoPath);
+        }
+
+        // Delete from DB
+        await video.deleteOne();
+        res.json({ message: 'Video removed' });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Error deleting video' });
+    }
+};
+
+module.exports = { uploadVideo, getVideos, streamVideo, toggleVideoVisibility, deleteVideo };
