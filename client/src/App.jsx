@@ -1,8 +1,8 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import Navbar from './components/Navbar';
 import Login from './pages/Login';
+import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Upload from './pages/Upload';
 import Player from './pages/Player';
@@ -22,27 +22,38 @@ function App() {
       <AuthProvider>
         <SocketProvider>
           <div className="App">
-            <Navbar />
             <Routes>
+              {/* Public Routes - No Layout/Sidebar */}
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Login />} />
+
+              {/* Private Routes - Wrapped in Layout */}
               <Route path="/" element={
                 <PrivateRoute>
-                  <Dashboard />
+                  <Layout>
+                    <Dashboard />
+                  </Layout>
                 </PrivateRoute>
               } />
               <Route path="/upload" element={
                 <PrivateRoute>
-                  <Upload />
+                  <Layout>
+                    <Upload />
+                  </Layout>
                 </PrivateRoute>
               } />
               <Route path="/player/:id" element={
                 <PrivateRoute>
-                  <Player />
+                  {/* Player uses its own immersive layout, maybe no sidebar? Or keep sidebar? Used to have Back button. */}
+                  {/* Providing consistency: Let's keep Sidebar for now, or maybe Player should be full screen. */}
+                  {/* User asked for "Sidebar + Topbar" layout upgrade. Let's wrap Player too for consistency. */}
+                  <Layout>
+                    <Player />
+                  </Layout>
                 </PrivateRoute>
               } />
             </Routes>
-            <ToastContainer />
+            <ToastContainer position="bottom-right" theme="dark" />
           </div>
         </SocketProvider>
       </AuthProvider>
