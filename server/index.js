@@ -24,6 +24,7 @@ app.use(express.json());
 
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/videos', require('./routes/videoRoutes'));
+app.use('/api/system', require('./routes/systemRoutes'));
 
 // Socket.io connection
 io.on('connection', (socket) => {
