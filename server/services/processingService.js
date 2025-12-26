@@ -29,16 +29,27 @@ const processVideo = async (videoId, io) => {
         const isSafe = Math.random() > 0.2; // 80% chance of being safe
         const finalStatus = isSafe ? 'safe' : 'flagged';
 
+        // Generate simulated AI metadata
+        const confidence = isSafe ? (90 + Math.random() * 9).toFixed(1) : (80 + Math.random() * 15).toFixed(1);
+        const possibleTags = ['Nature', 'Urban', 'People', 'Sports', 'Technology', 'Meeting', 'Ocean', 'Forest'];
+        const tags = [];
+        tags.push(possibleTags[Math.floor(Math.random() * possibleTags.length)]);
+        tags.push(possibleTags[Math.floor(Math.random() * possibleTags.length)]);
+
         video.status = finalStatus;
+        video.confidence = parseFloat(confidence);
+        video.tags = tags;
         await video.save();
 
         io.emit(`video-progress-${videoId}`, {
             status: finalStatus,
             progress: 100,
-            message: `Processing complete. Video is ${finalStatus}.`
+            message: `Processing complete. Video is ${finalStatus}.`,
+            confidence: confidence,
+            tags: tags
         });
 
-        console.log(`Processing complete for video ${videoId}: ${finalStatus}`);
+        console.log(`Processing complete for video ${videoId}: ${finalStatus} (${confidence}%)`);
 
     } catch (error) {
         console.error(`Error processing video ${videoId}:`, error);

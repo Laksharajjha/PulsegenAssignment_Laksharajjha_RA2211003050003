@@ -27,11 +27,21 @@ const videoSchema = mongoose.Schema({
         required: true
     },
     status: {
-        type: String,
-        enum: ['processing', 'safe', 'flagged'],
+        type: String, // 'processing', 'safe', 'flagged'
         default: 'processing'
     },
-    uploadDate: {
+    confidence: {
+        type: Number,
+        default: 0
+    },
+    tags: [{
+        type: String
+    }],
+    isPublic: {
+        type: Boolean,
+        default: false
+    },
+    createdAt: {
         type: Date,
         default: Date.now
     }
