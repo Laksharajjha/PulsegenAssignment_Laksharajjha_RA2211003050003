@@ -20,7 +20,7 @@ export const AuthProvider = ({ children }) => {
 
     const login = async (username, password) => {
         try {
-            const { data } = await axios.post('http://localhost:5000/api/auth/login', { username, password });
+            const { data } = await axios.post('http://localhost:5001/api/auth/login', { username, password });
             setUser(data);
             localStorage.setItem('userInfo', JSON.stringify(data));
             toast.success('Login Successful');
@@ -33,7 +33,7 @@ export const AuthProvider = ({ children }) => {
 
     const register = async (username, password, role) => {
         try {
-            const { data } = await axios.post('http://localhost:5000/api/auth/register', { username, password, role });
+            const { data } = await axios.post('http://localhost:5001/api/auth/register', { username, password, role });
             setUser(data);
             localStorage.setItem('userInfo', JSON.stringify(data));
             toast.success('Registration Successful');
